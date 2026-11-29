@@ -1,6 +1,4 @@
 #### 0 load packages ####
-#rm(list = ls())
-#gc()
 stTime <- Sys.time()
 setwd(dirname(rstudioapi::getActiveDocumentContext()$path))
 library(RTMB)
@@ -10,7 +8,7 @@ library(dplyr)
 library(parallel)
 #### 1 data preparation ####
 
-sp <- "Lutjanus_jocu"
+sp <- "Ocyurus_chrysurus"
 
 cat <- read.csv(paste0("data/",sp,".sc1.csv"))
 ind <- read.csv(paste0("data/",sp,".index.csv"))
@@ -18,7 +16,6 @@ ind <- read.csv(paste0("data/",sp,".index.csv"))
 colnames(len) <- as.character(len[1,])
 len <- len[-1,]}
 input <- read.csv(paste0("data/",sp,"_LH.csv"))
-
 
 dat <- list(
   years=as.vector(cat$Year),
@@ -35,32 +32,34 @@ dat <- list(
   k=input$k,
   t0=input$t0,
   aw=input$aw,
-  bw=input$bw
-  ,Amax=input$Amax,
+  bw=input$bw,
+  Amax=input$Amax,
   ages=as.vector(1:input$Amax),
-  CV_len = 0.1,
   L50=input$L50,
-  L95=input$L95
-  ,rec=1,
+  L95=input$L95,
+  rec=1,
   ESS=TRUE,
   n_fish_fleets=1,
-  selex="logistic" #or "dome"
+  selex="logistic", #or "dome".
+  fixed.pars = c("M","h","logSigmaF","logSigmaR","logSigmaC","logSigmaIdx")
 )
 
 par <- list(
   logR0=log(input$R0),
-  logq=log(0.001),
-  logF=rep(log(0.2),length(as.vector(cat$Year))),
-  logSigmaIdx=log(0.2),
-  logSigmaR=log(0.5),
-  logSigmaC=log(0.2),
+  logq=log(input$q),
+  logF=rep(log(input$F),length(as.vector(cat$Year))),
+  logSigmaIdx=log(input$SigmaIdx),
+  logSigmaR=log(input$SigmaR),
+  logSigmaC=log(input$SigmaC),
   RecDevs=rep(0,length(as.vector(cat$Year))),
   logSL50=log(input$SL50),
   logdiff=log(diff(c(input$SL50, input$SL95))),
   h=input$h,
   M=input$M,
-  log.desc= log(10)
-  ,logSigmaF=log(0.5)
+  log.desc= log(input$desc),
+  logSigmaF=log(input$SigmaF),
+  logTheta=input$theta,
+  CV_len = input$CV_len
 )
 
 stk <- paste0(sp,"_ME_NE") ##### name of stock
@@ -226,14 +225,7 @@ Get_Reference_Points1 <- function (data, rep, SPR_x = NULL, t_spwn = 0,sex_ratio
                              parameters = par_list, map = NULL, silent = TRUE)
       obj$optim <- stats::nlminb(obj$par, obj$fn, obj$gr,
                                  control = list(iter.max=2000, eval.max=4000))
-
-      message(
-        "Convergence code: ", obj$optim$convergence,
-        "\nMessage: ", obj$optim$message,
-        "\nObjective: ", obj$optim$objective,
-        "\nMaximum absolute gradient: ",
-        max(abs(obj$gr(obj$optim$par)))
-      )
+      
       if (obj$optim$convergence != 0 ||
         !is.finite(obj$optim$objective) ||
         max(abs(obj$gr(obj$optim$par))) > 1e-4) {
@@ -255,13 +247,6 @@ Get_Reference_Points1 <- function (data, rep, SPR_x = NULL, t_spwn = 0,sex_ratio
       obj$optim <- stats::nlminb(obj$par, obj$fn, obj$gr,
                                  control = list(iter.max=2000, eval.max=4000))
       
-      message(
-        "Convergence code: ", obj$optim$convergence,
-        "\nMessage: ", obj$optim$message,
-        "\nObjective: ", obj$optim$objective,
-        "\nMaximum absolute gradient: ",
-        max(abs(obj$gr(obj$optim$par)))
-      )
       if (obj$optim$convergence != 0 ||
         !is.finite(obj$optim$objective) ||
         max(abs(obj$gr(obj$optim$par))) > 1e-4) {
@@ -756,7 +741,7 @@ do_retrospective1 <- function (n_retro, data, parameters, mapping, random = NULL
                                                  retro_tmp <- data.frame(
                                                    Region = 1, 
                                                    Year = init$retro_data$years,
-                                                   value = as.numeric(rep$SSB), # O pacote exige que a coluna se chame 'value'
+                                                   value = as.numeric(rep$SSB),
                                                    Type = "SSB",
                                                    peel = j
                                                  ) %>% 
@@ -786,7 +771,7 @@ do_retrospective1 <- function (n_retro, data, parameters, mapping, random = NULL
 }
 
 
-#### 4 model configuration ####
+#### 4 model config ####
 nll <- function(par){
   getAll(par,dat)
   
@@ -812,9 +797,11 @@ nll <- function(par){
   sigmaIdx <- exp(logSigmaIdx)
   sigmaRec <- exp(logSigmaR)
   sigmaC <- exp(logSigmaC)
+  sigmaF <- exp(logSigmaF)
   SL50 <- exp(logSL50)
   SL95 <- SL50 + exp(logdiff)
-  
+  theta=exp(logTheta)
+  if(!exists("fixedPars")) fixedPars <- character(0)
   
   ### length, weigth and selex per age ####
   La <- linf*(1-exp(-k*(ages-t0)))
@@ -842,9 +829,6 @@ nll <- function(par){
   Fmat <- outer(Sa,Fi)
   Zmat <- Fmat+M
   
-  ### biomass matrix ####
-  N <- matrix(0,nrow = Amax,ncol = length(years))
-  
   ### ssb virgin ####
   SSBv <- c(R0,rep(0,length(ages)-1))
   for (a in 1:(Amax-1)) {
@@ -853,9 +837,11 @@ nll <- function(par){
   SSBv[Amax] <- SSBv[Amax-1]*exp(-M)/(1-exp(-M))
   SSB0 <- sum(SSBv*Wa*Mata*0.5)
   
+  ### biomass matrix ####
+  N <- matrix(0,nrow = Amax,ncol = length(years))
+  
   ### recruitment  ####
   if(rec==0){ # flat
-    # 1st row = recruitment
     N[1,1] <- R0*exp(RecDevs[1] - 0.5*sigmaRec^2)
     for (t in 2:length(N[1,])) {
       N[1,t] <- R0*exp(RecDevs[t]-(0.5*sigmaRec^2))
@@ -874,7 +860,6 @@ nll <- function(par){
     }
   } else if(rec==1){ # Beverton and Holt
 
-    # 1st row = recruitment
     N[1,1] <- R0*exp(RecDevs[1] - 0.5*sigmaRec^2)
     for (a in 1:(Amax-1)) {
       N[a+1,1] <- R0*exp(RecDevs[1] - 0.5*sigmaRec^2)*exp(-M*a)
@@ -892,8 +877,6 @@ nll <- function(par){
     }
     
   } else if(rec==2){ # Ricker's 
-    
-    # 1st row = recruitment
     N[1,1] <- R0*exp(RecDevs[1] - 0.5*sigmaRec^2)
     for (a in 1:(Amax-1)) {
       N[a+1,1] <- R0*exp(RecDevs[1] - 0.5*sigmaRec^2)*exp(-M*a)
@@ -960,12 +943,8 @@ nll <- function(par){
   
   Pmat <- Pmat[length.idx,]
   
-  length.prop <- length.obs/rowSums(length.obs)
-  length.ESS <- length.nsamps*2
-  length.adjusted <- length.prop*length.ESS
-  
   nll.length.i <- rep(0,nrow(Pmat))
-  
+  n.fish <- rowSums(length.obs)
   ### nll lengths ####
   if(ESS==FALSE){
     for (i in 1:length(nll.length.i)) {
@@ -974,12 +953,16 @@ nll <- function(par){
     nll.length <- sum(nll.length.i)
   } else {
     for (i in 1:length(nll.length.i)) {
-      nll.length.i[i] <- -sum(dmultinom(x=as.vector(length.adjusted[i,]), prob=Pmat[i,], log=TRUE))
+      phat.i <- (as.vector(Pmat[i,]) + 1e-10) / sum(as.vector(Pmat[i,]) + 1e-10)
+      alpha <- theta*n.fish[i]*phat.i
+      nll.length.i[i] <- -sum(RTMBdist::ddirmult(x=as.vector(length.obs[i,]),
+        size=n.fish[i],alpha = alpha, log=TRUE))
+      
     }
+    length.ESS <- (1+theta*n.fish)/(1+theta)
     nll.length <- sum(nll.length.i)
   }
   ### nll F (Random Walk) ####
-  sigmaF <- exp(logSigmaF)
   nll.rwF <- -sum(dnorm(diff(logF), 0, sigmaF, log=TRUE))
   
   ### nll total ####
@@ -987,22 +970,26 @@ nll <- function(par){
              )
 
   ### reports ####
-  
-  SSB <- colSums(N*Wa*Mata*0.5)
   Rec<- N[1, ]
+  Bvul <- colSums(Ba)
+  SSB <- colSums(N*Wa*Mata*0.5)
   B<- colSums(N*Wa)
   F <- apply(Fmat, 2, max) 
   Bratio <- SSB/SSB0
   SLdiff <- SL95-SL50
-
-  ADREPORT(logSigmaC)
+  E <- exp(logPredC)/B
+    
+  # stock status
   ADREPORT(SSB0)
-  ADREPORT(SSB)
-  ADREPORT(Bratio)
-  ADREPORT(Rec)
-  ADREPORT(B)
-  ADREPORT(F)
   ADREPORT(R0)
+  ADREPORT(SSB)
+  ADREPORT(B)
+  ADREPORT(Bvul)
+  ADREPORT(Rec)
+  ADREPORT(Bratio)
+  ADREPORT(F)
+  ADREPORT(E)
+  # biology and selex
   ADREPORT(Wa)
   ADREPORT(Mata)
   ADREPORT(SL50)
@@ -1012,18 +999,33 @@ nll <- function(par){
   ADREPORT(ascWid)
   ADREPORT(wt)
   ADREPORT(Sa)
+  if(!"M" %in% fixedPars) ADREPORT(M)
+  if(!"h" %in% fixedPars) ADREPORT(h)
+  # pred values
+  ADREPORT(q)
+  ADREPORT(logPredC)
+  ADREPORT(IndexPred)
+  ADREPORT(Pmat)
+  if(!"logSigmaIdx" %in% fixedPars) ADREPORT(sigmaIdx)
+  if(!"logSigmaC" %in% fixedPars) ADREPORT(sigmaC)
+  if(!"logSigmaR" %in% fixedPars) ADREPORT(sigmaRec)
+  if(!"logSigmaF" %in% fixedPars) ADREPORT(sigmaF)
+  # Dirichlet weighting
+  if(ESS){
+    ADREPORT(length.ESS)
+    ADREPORT(theta)
+  }
+  # nll components
+  ADREPORT(ret)
   ADREPORT(nll.recdevs)
   ADREPORT(nll.catch)
   ADREPORT(nll.index)
   ADREPORT(nll.length)
   ADREPORT(nll.rwF)
-  ADREPORT(ret)
   ADREPORT(nll.catch.i)
   ADREPORT(nll.index.i)
   ADREPORT(nll.length.i)
-  ADREPORT(logPredC)
-  ADREPORT(IndexPred)
-  ADREPORT(Pmat)
+
   #####  
   return(ret)
 }
@@ -1031,8 +1033,9 @@ nll <- function(par){
 #### 5 model fitting and quick diags ####
 starttime <- Sys.time()
 ## fixed parameters
-mapping <- list(M=factor(NA), h=factor(NA), logSigmaF=factor(NA), logSigmaR=factor(NA), 
-  logSigmaC=factor(NA), RecDevs=factor(c(NA, seq(2:length(par$RecDevs)))))
+
+mapping <- list(M=factor(NA), CV_len=factor(NA), h=factor(NA), logSigmaF=factor(NA), logSigmaR=factor(NA), 
+  logSigmaC=factor(NA), logSigmaIdx=factor(NA), RecDevs=factor(c(NA, seq(2:length(par$RecDevs)))))
   
 if(dat$selex=="logistic"){
   #RTMB::TapeConfig(comparison="tape")
@@ -1040,6 +1043,7 @@ if(dat$selex=="logistic"){
 }
 # random effects
 random <- "RecDevs"
+
 obj <- MakeADFun(nll,par, random = random, map = mapping, silent = TRUE)
 fit <- nlminb(obj$par,obj$fn,obj$gr,
               control = list(iter.max = 2000, eval.max = 4000))
@@ -1068,11 +1072,11 @@ if(max(abs(obj$gr(fit$par)))>1e-4){
 
 if(is.finite(fit_new$objective)&&fit_new$objective<fit$objective){fit<-fit_new}
 
-obj$fn(fit$par)
-sdrep <- sdreport(obj, silent = F)
+obj$fn(fit$par)}
 endtime <- Sys.time()
 runtime <- endtime-starttime
-round(runtime,2)}
+round(runtime,2)
+sdrep <- sdreport(obj, silent = F)
 
 pl <- as.list(sdrep, "Est")
 plr <- as.list(sdrep, "Est", report=TRUE)
@@ -1199,7 +1203,7 @@ if(sp=="Lutjanus_analis"){
     }else if(sp=="Lutjanus_synagris"){
       lo <- 0.20;hi <- 0.27
       }else if(sp=="Ocyurus_chrysurus"){
-        lo <- 0.27;hi <- 0.33
+        lo <- 0.26;hi <- 0.32
         }
 
 what <- c("M","h","logq","logR0"); min_val <- c(lo,0.5,pars$logq-0.5,pars$logR0-0.5); 
@@ -1347,21 +1351,20 @@ saveRDS(list(retro,retro_diff, mohns_rho, runtime), paste0(outdir,"/retrospectiv
   lines(dat$years,plr$Bratio)
   lines(dat$years,plr$Bratio - 1.96 * plr_se$Bratio, lty=2)
   lines(dat$years,plr$Bratio + 1.96 * plr_se$Bratio, lty=2)
-  abline(h=1, col="red", lty=2)
+  #abline(h=1, col="red", lty=2)
   abline(h=BH_RP$b_ref_pt/BH_RP$virgin_b_ref_pt, col="red", lty=2)
   text(x = min(dat$years) + 4,y = BH_RP$b_ref_pt/BH_RP$virgin_b_ref_pt,
        labels = expression(SSB[msy] / SSB[0]), pos = 3,col = "black",cex = 0.9)
-  #abline(h=BH_RP$b_ref_pt/BH_RP$virgin_b_ref_pt/2, col="red", lty=2)
-  #text(x = min(dat$years) + 4,y = BH_RP$b_ref_pt/BH_RP$virgin_b_ref_pt/2,
-  #     labels = expression("Limit Reference Point"), pos = 3,col = "black",cex = 0.7)
-  # RecDevs
+  
+  # recruitment
   plot(dat$years,plr$Rec/1e6, pch=20,
        xlab = "Year", ylab = "Age-0 recruits (Millions)", main = "Recruitment")
   lines(dat$years,plr$Rec/1e6)
   
   # F
   plot(dat$years,plr$F/BH_RP$f_ref_pt, pch=20, 
-    ylim = c(0,max(plr$F/BH_RP$f_ref_pt + 1.96*plr_se$F/BH_RP$f_ref_pt)+0.5),
+    ylim = c(0,ifelse(max(plr$F/BH_RP$f_ref_pt + 1.96*plr_se$F/BH_RP$f_ref_pt)+0.5<1,1.2,
+      (max(plr$F/BH_RP$f_ref_pt + 1.96*plr_se$F/BH_RP$f_ref_pt)+0.5))),
        xlab = "Year", ylab = "Relative F", main = "Fishing Mortality")
   arrows(dat$years, plr$F/BH_RP$f_ref_pt - 1.96*plr_se$F/BH_RP$f_ref_pt,
          dat$years, plr$F/BH_RP$f_ref_pt + 1.96*plr_se$F/BH_RP$f_ref_pt,
@@ -1379,13 +1382,14 @@ saveRDS(list(retro,retro_diff, mohns_rho, runtime), paste0(outdir,"/retrospectiv
   wd <- 4000
   ht <- 3000
   re <- 300
-  jit <- jit[!is.na(jit$jnLL)&jit$Convergence==0,]
+  #jit.p <- jit[!is.na(jit$jnLL)&jit$Convergence==0,]
+  jit.p <- jit[!is.na(jit$jnLL)&!((is.na(jit$Convergence)|jit$Convergence!= 0)&jit$jnLL<fit$objective),]
   png(paste0(outdir,"/jitter.png"), width = wd, height = ht, res = re)
-  plot(jit$jitter, jit$jnLL, pch=20, col=ifelse(jit$jnLL > min(jit$jnLL) + 2, "darkred", "darkblue"),
+  plot(jit.p$jitter, jit.p$jnLL, pch=20, col=ifelse(jit.p$jnLL > min(jit.p$jnLL) + 2, "darkred", "darkblue"),
        xlab = "Jitter run", ylab = "Negative log likelihood value",
-       ylim = c(min(jit$jnLL)-0.05, min(jit$jnLL)+max(2,1.05*diff(range(jit$jnLL)))),
+       ylim = c(min(jit.p$jnLL)-0.05, min(jit.p$jnLL)+max(2,1.05*diff(range(jit.p$jnLL)))),
        main = "Jitter NLL Distribution"); 
-  abline(h=min(jit$jnLL))
+  abline(h=min(jit.p$jnLL))
   legend("topright", legend = c("Converged (Optimal)", "Local minimum (Outlier)", "Min NLL"), 
          col = c("darkblue", "darkred", "black"), 
          pch = c(20, 20, NA), lty = c(NA, NA, 1), bty = "n")
@@ -1397,12 +1401,12 @@ saveRDS(list(retro,retro_diff, mohns_rho, runtime), paste0(outdir,"/retrospectiv
   wd <- 4000
   ht <- 3000
   re <- 300
+  ref <- c(pars$M, pars$h, pars$logq, pars$logR0)
   if(length(profiles)>=2){
     for (i in 1:length(profiles)) {
       png(paste0(outdir,"/likelihood_profiles_",
                  ifelse(i==1,"NatM",ifelse(i==2,"Steepbh",
                    ifelse(i==3,"logqCoef","logR0"))),".png"), width = wd, height = ht, res = re)
-      
       plot(as.numeric(seq(min_val[[i]], max_val[[i]], inc[[i]])),
            profiles[[i]]$jnLL_df$value - min(profiles[[i]]$jnLL_df$value, na.rm = T), 
            type = "b", pch = 19, lwd = 2, col = "black", cex = 0.8,
@@ -1415,7 +1419,7 @@ saveRDS(list(retro,retro_diff, mohns_rho, runtime), paste0(outdir,"/retrospectiv
                    ifelse(i==3,"Catchability coefficient (log)","Unfished Recruitment (log)"))),
            ylab = expression(Delta ~ "Negative Log-Likelihood"),
            main = "Likelihood Profile Components")
-      
+      axis(1, at = ref[i], labels = FALSE, col.ticks = "red", lwd.ticks = 3)
       lines(seq(min_val[[i]], max_val[[i]], inc[[i]]), profiles[[i]]$Catch_nLL_df$value - min(profiles[[i]]$Catch_nLL_df$value, na.rm = T), type = "b", pch = 16, col = "red", cex = 0.8, lty = 2)
       lines(seq(min_val[[i]], max_val[[i]], inc[[i]]), profiles[[i]]$FishLen_nLL_df$value - min(profiles[[i]]$FishLen_nLL_df$value, na.rm = T),   type = "b", pch = 17, col = "blue", cex = 0.8, lty = 2)
       lines(seq(min_val[[i]], max_val[[i]], inc[[i]]), profiles[[i]]$FishIdx_nLL_df$value - min(profiles[[i]]$FishIdx_nLL_df$value, na.rm = T),   type = "b", pch = 18, col = "green4", cex = 0.8, lty = 2)
