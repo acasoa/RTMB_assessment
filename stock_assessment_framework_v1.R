@@ -45,7 +45,7 @@ dat <- list(
 )
 
 par <- list(
-  logR0=log(input$R0),
+  logR0=log(1e7),
   logq=log(input$q),
   logF=rep(log(input$F),length(as.vector(cat$Year))),
   logSigmaIdx=log(input$SigmaIdx),
@@ -1196,15 +1196,8 @@ if (!is.null(jit2)) {
 #### 7 likelihood profiles (M and h) ####
 ## change range of M based on your data
 
-if(sp=="Lutjanus_analis"){
-  lo <- 0.15;hi <- 0.21
-  }else if(sp=="Lutjanus_jocu"){
-    lo <- 0.19;hi <- 0.25
-    }else if(sp=="Lutjanus_synagris"){
-      lo <- 0.20;hi <- 0.27
-      }else if(sp=="Ocyurus_chrysurus"){
-        lo <- 0.26;hi <- 0.32
-        }
+lo <- if(!is.null(input$M_lo)) input$M_lo else round(par$M*0.85, 2)
+hi <- if(!is.null(input$M_hi)) input$M_hi else round(par$M*1.15, 2)
 
 what <- c("M","h","logq","logR0"); min_val <- c(lo,0.5,pars$logq-0.5,pars$logR0-0.5); 
 max_val <- c(hi,0.9,pars$logq+0.5,pars$logR0+0.5); inc <- c(0.01,0.05,0.1,0.1)

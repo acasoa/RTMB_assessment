@@ -1,2 +1,2 @@
-Linf,k,t0,aw,bw,Amax,L50,L95,SL50,SL95,h,M,R0,q,F,SigmaIdx,SigmaR,SigmaC, SigmaF,theta,CV_len,desc
-92.3,0.159,0,0.018,2.9559,29,28,34,32,42,0.7,0.208,1.00E+07,0.001,0.2,0.5,0.5,0.5,0.5,0.5,0.1,10
+Linf,k,t0,aw,bw,Amax,L50,L95,SL50,SL95,h,M,M_lo,M_hi,R0,q,F,SigmaIdx,SigmaR,SigmaC, SigmaF,theta,CV_len,desc
+92.3,0.159,0,0.018,2.9559,29,28,34,32,42,0.7,0.17727,0.15,0.21,1.00E+07,0.001,0.2,0.5,0.5,0.5,0.5,0.5,0.1,10
