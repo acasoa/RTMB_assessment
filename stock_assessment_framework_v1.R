@@ -45,7 +45,7 @@ dat <- list(
 )
 
 par <- list(
-  logR0=log(1e7),
+  logR0=log(input$R0),
   logq=log(input$q),
   logF=rep(log(input$F),length(as.vector(cat$Year))),
   logSigmaIdx=log(input$SigmaIdx),
@@ -979,33 +979,11 @@ nll <- function(par){
   SLdiff <- SL95-SL50
   E <- exp(logPredC)/B
     
-  # stock status
-  ADREPORT(SSB0)
-  ADREPORT(R0)
-  ADREPORT(SSB)
-  ADREPORT(B)
-  ADREPORT(Bvul)
-  ADREPORT(Rec)
-  ADREPORT(Bratio)
-  ADREPORT(F)
-  ADREPORT(E)
-  # biology and selex
-  ADREPORT(Wa)
-  ADREPORT(Mata)
-  ADREPORT(SL50)
-  ADREPORT(SL95)
-  ADREPORT(SLdiff)
-  ADREPORT(peak)
-  ADREPORT(ascWid)
-  ADREPORT(wt)
-  ADREPORT(Sa)
-  if(!"M" %in% fixedPars) ADREPORT(M)
-  if(!"h" %in% fixedPars) ADREPORT(h)
   # pred values
+  ADREPORT(Pmat)
   ADREPORT(q)
   ADREPORT(logPredC)
   ADREPORT(IndexPred)
-  ADREPORT(Pmat)
   if(!"logSigmaIdx" %in% fixedPars) ADREPORT(sigmaIdx)
   if(!"logSigmaC" %in% fixedPars) ADREPORT(sigmaC)
   if(!"logSigmaR" %in% fixedPars) ADREPORT(sigmaRec)
@@ -1015,6 +993,7 @@ nll <- function(par){
     ADREPORT(length.ESS)
     ADREPORT(theta)
   }
+  
   # nll components
   ADREPORT(ret)
   ADREPORT(nll.recdevs)
@@ -1025,7 +1004,30 @@ nll <- function(par){
   ADREPORT(nll.catch.i)
   ADREPORT(nll.index.i)
   ADREPORT(nll.length.i)
+  
+  # biology
+  ADREPORT(Wa)
+  ADREPORT(Mata)
+  if(!"M" %in% fixedPars) ADREPORT(M)
+  if(!"h" %in% fixedPars) ADREPORT(h)
 
+  # stock status
+  ADREPORT(SSB0)
+  ADREPORT(R0)
+  ADREPORT(SSB)
+  ADREPORT(B)
+  ADREPORT(Bvul)
+  ADREPORT(E)
+  ADREPORT(SL50)
+  ADREPORT(SL95)
+  ADREPORT(SLdiff)
+  ADREPORT(peak)
+  ADREPORT(ascWid)
+  ADREPORT(wt)
+  ADREPORT(Sa)
+  ADREPORT(Rec)
+  ADREPORT(Bratio)
+  ADREPORT(F)
   #####  
   return(ret)
 }
@@ -1086,10 +1088,13 @@ BH_RP <- Get_Reference_Points1(data = dat,rep = plr,SPR_x = 0.4, M = par$M, h_tr
 SPR_RP <- Get_Reference_Points1(data = dat,rep = plr,SPR_x = 0.4, M = par$M, h_trans = par$h, what = "SPR")
 
 fit$par
+plr$SLdiff
+plr$Bratio
+plr$F
+
 fit$convergence
 max(abs(obj$gr(fit$par)))
 sdrep$pdHess
-
 
 saveRDS(list(BH_RP = BH_RP, SPR_RP = SPR_RP, fit=fit$par, 
              plr= plr[c("SSB", "Rec", "B", "F", "Bratio", "SSB0", "R0")],
