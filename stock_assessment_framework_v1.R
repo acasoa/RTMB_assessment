@@ -62,7 +62,7 @@ par <- list(
   CV_len = input$CV_len
 )
 
-stk <- paste0(sp,"_ME_NE") ##### name of stock
+stk <- paste0(sp) ##### name of stock
 
 outputs <- paste0(getwd(),"/outputs/")
 outdir <- paste0(outputs,stk)
