@@ -88,10 +88,12 @@ dir.create(outdir)
             as.numeric(colnames(dat$length.obs))[length(as.numeric(colnames(dat$length.obs)))]),
           c(0, colSums(dat$length.obs)/sum(colSums(dat$length.obs)), 0),col = adjustcolor("gray", alpha.f = 0.3),border = NA)
   #index
-  plot(dat$index.yrs, dat$index.obs, type="o", xlab="Year", ylab="Index", main=paste0(stk," index"), pch=20, lwd=1)
+  plot(dat$index.yrs, dat$index.obs, type="p", xlab="Year", ylab="Index", main=paste0(stk," index"), pch=20, lwd=1)
   polygon(x = c(dat$index.yrs[1], dat$index.yrs, dat$index.yrs[length(dat$index.yrs)]),y=c(0, dat$index.obs, 0),
           col = adjustcolor("gray", alpha.f = 0.3),border = NA)
-  
+  i <- which(diff(dat$index.yrs) == 1)
+segments(dat$index.yrs[i],     dat$index.obs[i],
+         dat$index.yrs[i + 1], dat$index.obs[i + 1])
   graphics.off()
   
   png(paste0(outdir,"/lencomps.png"), width = wd, height = ht, res = re)
