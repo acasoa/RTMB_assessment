@@ -1266,7 +1266,8 @@ saveRDS(list(retro,retro_diff, mohns_rho, runtime), paste0(outdir,"/retrospectiv
   # cpue residuals
   plot(dat$index.yrs, dat$index.obs, pch = 20,
        xlab = "Year", ylab = "Abundance index",
-       main = "Observed vs Predicted abundance index")
+       main = "Observed vs Predicted abundance index",
+    ylim = c(min(plr$IndexPred, dat$index.obs),max(plr$IndexPred, dat$index.obs)))
   lines(dat$index.yrs, plr$IndexPred, col = "red", lwd = 2)
   legend("topright", legend = c("Observed", "Predicted"), 
          col = c("black", "red"), pch = c(20, NA), lty = c(NA, 1), lwd = c(NA, 2))
