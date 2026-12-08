@@ -897,7 +897,7 @@ nll <- function(par){
   }
   
   ### nll RecDevs ####
-  nll.recdevs.i <- -(dnorm(RecDevs,0,sigmaRec,log=TRUE))
+  nll.recdevs.i <- -(dnorm(RecDevs,0,sigmaRec,log=TRUE)) #################
   nll.recdevs <- sum(nll.recdevs.i)
   
   ### predicted catch ####
@@ -939,7 +939,7 @@ nll <- function(par){
   Pmat <- matrix(0,nrow=length(years), ncol=length(length.bins))
   for (t in 1:length(years)) {
     Lvul <- colSums(Cnum[,t]*Lmat)
-    Lvul <- Lvul/sum(Lvul)
+    Lvul <- Lvul/sum(Lvul) ###+0.00001
     Pmat[t,] <- Lvul
   }
   
@@ -976,7 +976,7 @@ nll <- function(par){
   Bvul <- colSums(Ba)
   SSB <- colSums(N*Wa*Mata*0.5)
   B<- colSums(N*Wa)
-  F <- apply(Fmat, 2, max) 
+  F <- apply(Fmat, 2, max) ########
   Bratio <- SSB/SSB0
   SLdiff <- SL95-SL50
   E <- exp(logPredC)/B
