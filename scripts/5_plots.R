@@ -1,3 +1,15 @@
+library(RTMB); library(dplyr); library(scales)
+
+stk <- "Ocyurus_chrysurus"                       # estoque a plotar
+outdir <- file.path(getwd(), "outputs", stk)
+
+res <- readRDS(file.path(outdir, "results_all.rds"))
+list2env(res, envir = globalenv())               # recria dat, plr, jit, profiles...
+what <- prof_cfg$what; min_val <- prof_cfg$min_val
+max_val <- prof_cfg$max_val; inc <- prof_cfg$inc
+
+source("scripts/5_plots.R")
+
 ### 2 exploratory analysis ####
 {
   wd <- 3000

@@ -135,4 +135,14 @@ mohns_rho <- retro_diff |> filter(peel == (max(Year) - Year)) |>
 
 saveRDS(list(retro,retro_diff, mohns_rho, runtime), paste0(outdir,"/retrospective.rds"))
 
+saveRDS(list(
+  stk = stk, dat = dat, pars = pars, mapping = mapping, random = random,
+  fit = fit, plr = plr, plr_se = plr_se,
+  BH_RP = BH_RP, SPR_RP = SPR_RP,
+  jit = jit,
+  profiles = profiles,
+  prof_cfg = list(what = what, min_val = min_val, max_val = max_val, inc = inc),
+  retro = retro, retro_diff = retro_diff, mohns_rho = mohns_rho
+), file.path(outdir, "results_all.rds"))
+
 ##

@@ -1,11 +1,13 @@
 #rm(list = ls())
 #graphics.off()
-setwd("E:/Onedrive/Portfolio/Portfolio")
+#setwd("E:/Onedrive/Portfolio/Portfolio")
+setwd("C:/Users/Andrey.Soares/Documents/RTMB_assessment")
 #setwd(dirname(rstudioapi::getActiveDocumentContext()$path))
 ### loading stock data and functions #### 
-sps <- c("Ocyurus_chrysurus","Lutjanus_analis","Lutjanus_jocu","Lutjanus_synagris")
-for(i in 2:length(sps))
-sp <- sps[2]
+sps <- c("Lutjanus_analis","Lutjanus_jocu","Lutjanus_synagris","Ocyurus_chrysurus")
+for(i in 1:length(sps)){
+stts<-Sys.time()
+sp <- sps[i]
 {## load: 1-data; 2- auxiliary functions; 3-model function
 source("scripts/1_load.R"); source("scripts/2_aux_functions.R");source("scripts/3_model_function.R")
 }
@@ -74,6 +76,6 @@ sd <- 0.20; n_jitter <- 50; pars <- obj$env$parList(fit$par); seed=123
 n_retro <- 5
 source("scripts/4_diags.R")
 source("scripts/5_plots.R")
-
-
-
+ents<-Sys.time()
+print(stts-ents)
+}

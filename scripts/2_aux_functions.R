@@ -274,7 +274,7 @@ do_jitter1 <- function (data, parameters, mapping, random = NULL, sd, n_jitter,
                                                   jitter_ts_df$Optim_Par <- I(rep(list(optim$par), nrow(jitter_ts_df)))
                                                   p()
                                                   jitter_ts_df
-                                                }, future.seed = TRUE) %>% bind_rows()
+                                                }, future.seed = TRUE, future.scheduling = Inf) %>% bind_rows()
       future::plan(future::sequential)
     })
   }
@@ -454,7 +454,7 @@ do_likelihood_profile1 <- function (data, parameters, mapping, random = NULL, wh
                                                        })
                                                        p(sprintf("j=%g", j))
                                                        return(result)
-                                                     }, future.seed = TRUE)
+                                                     }, future.seed = TRUE, future.scheduling = Inf)
     })
     for (result in profile_results) {
       if (result$success) {
@@ -657,7 +657,7 @@ do_retrospective1 <- function (n_retro, data, parameters, mapping, random = NULL
                                                  }
                                                  p()
                                                  retro_tmp
-                                               }, future.seed = TRUE) %>% bind_rows()
+                                               }, future.seed = TRUE, future.scheduling = Inf) %>% bind_rows()
       future::plan(future::sequential)
     })
   }
