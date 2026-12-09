@@ -1,23 +1,6 @@
 #### 4 model config ####
 nll <- function(par){
   getAll(par,dat)
-  
-  ### loading data ####
-  if (!exists("rec")) {
-    warning("Recruitment assumed flat", call. = FALSE)
-    rec <- 0
-  }else if (rec==1) {
-    warning("Recruitment assumed Beverton-Holt", call. = FALSE)
-  } else if (rec==2) {
-    warning("Recruitment assumed Ricker", call. = FALSE)
-  }
-  if (selex=="logistic") {
-    warning("Selectivity set as logistic", call. = FALSE)
-  }else if (selex=="dome") {
-    warning("Selectivity set as dome-shaped", call. = FALSE)
-  } else if (selex!="logistic"&selex!="dome") {
-    warning("Selectivity not specified (or invalid). Assuming 'logistic'.", call. = FALSE)
-  }
   R0 <- exp(logR0)
   q <- exp(logq)
   Fi <- exp(logF)
@@ -28,7 +11,7 @@ nll <- function(par){
   SL50 <- exp(logSL50)
   SL95 <- SL50 + exp(logdiff)
   theta=exp(logTheta)
-  if(!exists("fixedPars")) fixedPars <- character(0)
+  if(!exists("fixed.pars")) fixed.pars <- character(0)
   
   ### length, weigth and selex per age ####
   La <- linf*(1-exp(-k*(ages-t0)))
@@ -143,12 +126,12 @@ nll <- function(par){
   ### lengths ####
   low <- c(-Inf,rep(0,length(length.bins)-1))
   for (i in 2:length(length.bins)) {
-    low[i] <- length.bins[i]-0.5
+    low[i] <- length.bins[i]-diff(length.bins)[1]/2
   }
   
   upp <- c(rep(0,length(length.bins)-1), Inf)
   for (i in 1:(length(length.bins)-1)) {
-    upp[i] <- length.bins[i]+0.5
+    upp[i] <- length.bins[i]+diff(length.bins)[1]/2
   }
   
   Lmat <- matrix(0,nrow=length(ages), ncol=length(length.bins))
@@ -201,7 +184,7 @@ nll <- function(par){
   Bvul <- colSums(Ba)
   SSB <- colSums(N*Wa*Mata*0.5)
   B<- colSums(N*Wa)
-  F <- apply(Fmat, 2, max) ########
+  F <- Fi
   Bratio <- SSB/SSB0
   SLdiff <- SL95-SL50
   E <- exp(logPredC)/B
@@ -211,10 +194,10 @@ nll <- function(par){
   ADREPORT(q)
   ADREPORT(logPredC)
   ADREPORT(IndexPred)
-  if(!"logSigmaIdx" %in% fixedPars) ADREPORT(sigmaIdx)
-  if(!"logSigmaC" %in% fixedPars) ADREPORT(sigmaC)
-  if(!"logSigmaR" %in% fixedPars) ADREPORT(sigmaRec)
-  if(!"logSigmaF" %in% fixedPars) ADREPORT(sigmaF)
+  if(!"logSigmaIdx" %in% fixed.pars) ADREPORT(sigmaIdx)
+  if(!"logSigmaC" %in% fixed.pars) ADREPORT(sigmaC)
+  if(!"logSigmaR" %in% fixed.pars) ADREPORT(sigmaRec)
+  if(!"logSigmaF" %in% fixed.pars) ADREPORT(sigmaF)
   # Dirichlet weighting
   if(ESS){
     ADREPORT(length.ESS)
@@ -235,8 +218,8 @@ nll <- function(par){
   # biology
   ADREPORT(Wa)
   ADREPORT(Mata)
-  if(!"M" %in% fixedPars) ADREPORT(M)
-  if(!"h" %in% fixedPars) ADREPORT(h)
+  if(!"M" %in% fixed.pars) ADREPORT(M)
+  if(!"h" %in% fixed.pars) ADREPORT(h)
   
   # stock status
   ADREPORT(SSB0)

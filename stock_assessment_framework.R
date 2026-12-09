@@ -1,8 +1,11 @@
-rm(list = ls())
-graphics.off()
-
+#rm(list = ls())
+#graphics.off()
+setwd("E:/Onedrive/Portfolio/Portfolio")
+#setwd(dirname(rstudioapi::getActiveDocumentContext()$path))
 ### loading stock data and functions #### 
-sp <- "Ocyurus_chrysurus"
+sps <- c("Ocyurus_chrysurus","Lutjanus_analis","Lutjanus_jocu","Lutjanus_synagris")
+for(i in 2:length(sps))
+sp <- sps[2]
 {## load: 1-data; 2- auxiliary functions; 3-model function
 source("scripts/1_load.R"); source("scripts/2_aux_functions.R");source("scripts/3_model_function.R")
 }
@@ -29,14 +32,9 @@ obj <- MakeADFun(nll,par, random = random, map = mapping, silent = TRUE)
 fit.time <- system.time({fit <- nlminb(obj$par,obj$fn,obj$gr,control = list(iter.max = 2000, eval.max = 4000))})
 
 fit.time
-fit$convergence
-max(abs(obj$gr(fit$par)))
-
 if(max(abs(obj$gr(fit$par)))>1e-4){
   fit <- nlminb(fit$par, obj$fn, obj$gr,control = list(iter.max = 2000, eval.max = 4000,rel.tol = 1e-12))
   }
-fit$convergence
-max(abs(obj$gr(fit$par)))
 
 obj$fn(fit$par)
 system.time({sdrep <- sdreport(obj, silent = F)})
@@ -66,7 +64,14 @@ saveRDS(list(dat = dat,par_template = par,mapping = mapping,random = random,fit 
 
 
 ### diags and plots ####
+### parameters for diagnostic analysis ####
+do_par <- TRUE
+if(do_par==TRUE) n_cores <- 12
 
+#jitter params
+sd <- 0.20; n_jitter <- 50; pars <- obj$env$parList(fit$par); seed=123
+# retrospective
+n_retro <- 5
 source("scripts/4_diags.R")
 source("scripts/5_plots.R")
 

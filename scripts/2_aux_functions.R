@@ -94,7 +94,7 @@ Get_Reference_Points1 <- function (data, rep, SPR_x = NULL, t_spwn = 0,sex_ratio
       SBPR_F = sum(SB_age[2, ])
       Req = R0 * ((4 * h * SBPR_F) - (1 - h) * SBPR_0)/((5 * h - 
                                                            1) * SBPR_F)
-      Yield = sum(CAA * WAA) * Req
+      Yield = sum(CAA*WAA)*Req/sex_ratio_f
       Bmsy = SBPR_F * Req
       B0 = SBPR_0 * R0
       obj_fun = -Yield

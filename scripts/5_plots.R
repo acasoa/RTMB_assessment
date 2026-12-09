@@ -72,7 +72,7 @@ if(exists("fit")==TRUE){
        main = "Aggregated Length Composition")
   lines(dat$length.bins, 
         colSums(matrix(plr$Pmat, nrow = length(dat$length.idx),ncol = length(dat$length.bins))
-                                 *dat$length.nsamps)/sum(dat$length.nsamps)
+                                 *rowSums(dat$length.obs))/sum(rowSums(dat$length.obs))
         , col = "red", lwd = 2.5, type = "b", pch = 16, cex = 0.6)
   legend("topright", legend = c("Observed", "Predicted"), 
          col = c("gray70", "red"), lwd = c(6, 2.5), lty = c(1, 1), pch = c(NA, 16))
@@ -151,7 +151,7 @@ if(exists("fit")==TRUE){
   
   # recruitment
   plot(dat$years,plr$Rec/1e6, pch=20,
-       xlab = "Year", ylab = "Age-0 recruits (Millions)", main = "Recruitment")
+       xlab = "Year", ylab = "Recruits (Millions)", main = "Recruitment")
   lines(dat$years,plr$Rec/1e6)
   
   # F
@@ -270,7 +270,7 @@ if(exists("retro")==TRUE){
     d <- retro[retro$Type == tp, ]
     if (tp == "Recruitment") d$value <- d$value / 1e6
     plot(NA, xlim = range(d$Year), ylim = c(0, max(d$value)),
-      xlab = "Year", ylab = ifelse(tp == "Recruitment", "Age-0 recruits (Millions)", tp),
+      xlab = "Year", ylab = ifelse(tp == "Recruitment", "Recruits (Millions)", tp),
       main = paste("Retrospective:", tp))
     for (p in rev(sort(unique(d$peel))))
           lines(d$Year[d$peel == p], d$value[d$peel == p],

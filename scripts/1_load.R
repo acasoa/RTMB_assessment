@@ -1,6 +1,4 @@
 #### 0 load packages ####
-stTime <- Sys.time()
-setwd(dirname(rstudioapi::getActiveDocumentContext()$path))
 library(RTMB)
 library(SPoRC)
 library(scales)
@@ -66,3 +64,19 @@ outputs <- paste0(getwd(),"/outputs/")
 outdir <- paste0(outputs,stk)
 dir.create(outputs)
 dir.create(outdir)
+
+  ### loading data ####
+  if (dat$rec==0) {
+    warning("Recruitment assumed flat", call. = FALSE)
+  }else if (dat$rec==1) {
+    warning("Recruitment assumed Beverton-Holt", call. = FALSE)
+  } else if (dat$rec==2) {
+    warning("Recruitment assumed Ricker", call. = FALSE)
+  }
+  if (dat$selex=="logistic") {
+    warning("Selectivity set as logistic", call. = FALSE)
+  }else if (dat$selex=="dome") {
+    warning("Selectivity set as dome-shaped", call. = FALSE)
+  } else if (dat$selex!="logistic"&dat$selex!="dome") {
+    warning("Selectivity not specified (or invalid). Assuming 'logistic'.", call. = FALSE)
+  }

@@ -1,14 +1,16 @@
-## 6 jitter analysis ####
+#### 6 jitter analysis ####
 
-n_cores <- 6; sd <- 0.20; n_jitter <- 50; pars <- obj$env$parList(fit$par)
+
 starttime <- Sys.time()
+set.seed(seed)
 jit <- do_jitter1(data = dat, parameters = pars, mapping = mapping, random = random, 
-           sd = sd, n_jitter = n_jitter, do_par = TRUE, n_cores = n_cores)
+           sd = sd, n_jitter = n_jitter, do_par = do_par, n_cores = n_cores)
 endtime <- Sys.time(); runtime <- endtime-starttime; round(runtime,2)
 
 # Refit from the best valid jitter only when it improves on the step-5 fit.
 jit2 <- NULL
 runtime_jitter2 <- NULL
+set.seed(seed)
 jitter_runs <- jit[!duplicated(jit$jitter), ]
 valid_jitters <- with(jitter_runs,
                       !is.na(Convergence) & Convergence == 0 &
@@ -91,8 +93,6 @@ if (!is.null(jit2)) {
 }
 
 #### 7 likelihood profiles (M and h) ####
-## change range of M based on your data
-
 lo <- if(!is.null(input$M_lo)) input$M_lo else round(par$M*0.85, 2)
 hi <- if(!is.null(input$M_hi)) input$M_hi else round(par$M*1.15, 2)
 
@@ -122,7 +122,6 @@ saveRDS(list(profiles,runtime),paste0(outdir,"/likelihood_profiles.rds"))
 
 #### 8 retrospective ####
 
-n_retro <- 5;
 starttime <- Sys.time()
 retro <- do_retrospective1(n_retro=n_retro, data=dat, parameters = pars, mapping = mapping, 
                            random = random,do_par = TRUE, n_cores = n_cores)
