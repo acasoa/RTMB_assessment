@@ -144,14 +144,14 @@ nll <- function(par){
   Lmat <- Lmat/rowSums(Lmat)
   
   Cnum <- (Fmat/Zmat)*(1-exp(-Zmat))*N
-  Pmat <- matrix(0,nrow=length(years), ncol=length(length.bins))
-  for (t in 1:length(years)) {
-    Lvul <- colSums(Cnum[,t]*Lmat)
+  Pmat <- matrix(0,nrow=length(length.idx), ncol=length(length.bins))
+  for (t in 1:length(length.idx)) {
+    Lvul <- colSums(Cnum[,length.idx[t]]*Lmat)
     Lvul <- Lvul/sum(Lvul) ###+0.00001
     Pmat[t,] <- Lvul
   }
   
-  Pmat <- Pmat[length.idx,]
+  #Pmat <- Pmat[length.idx,]
   
   nll.length.i <- rep(0,nrow(Pmat))
   n.fish <- rowSums(length.obs)
