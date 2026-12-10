@@ -1,8 +1,8 @@
 #rm(list = ls())
 #graphics.off()
 #setwd("E:/Onedrive/Portfolio/Portfolio")
-setwd("C:/Users/Andrey.Soares/Documents/RTMB_assessment")
-#setwd(dirname(rstudioapi::getActiveDocumentContext()$path))
+#setwd("C:/Users/Andrey.Soares/Documents/RTMB_assessment")
+setwd(dirname(rstudioapi::getActiveDocumentContext()$path))
 ### loading stock data and functions #### 
 sps <- c("Lutjanus_analis","Lutjanus_jocu","Lutjanus_synagris","Ocyurus_chrysurus")
 for(i in 1:length(sps)){
@@ -78,4 +78,5 @@ source("scripts/4_diags.R")
 source("scripts/5_plots.R")
 ents<-Sys.time()
 print(stts-ents)
+gc()
 }
