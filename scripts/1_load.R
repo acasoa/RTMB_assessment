@@ -79,4 +79,5 @@ dir.create(outdir)
     warning("Selectivity set as dome-shaped", call. = FALSE)
   } else if (dat$selex!="logistic"&dat$selex!="dome") {
     warning("Selectivity not specified (or invalid). Assuming 'logistic'.", call. = FALSE)
+    dat$selex <- "logistic"
   }

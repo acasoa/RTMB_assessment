@@ -101,6 +101,7 @@ max_val <- c(hi,0.9,pars$logq+0.5,pars$logR0+0.5); inc <- c(0.01,0.05,0.1,0.1)
 
 profiles <- list()
 starttime <- Sys.time()
+set.seed(seed)
 for (i in 1:length(what)) {
   cat("Profiling", what[i], "\n")
 
@@ -123,6 +124,7 @@ saveRDS(list(profiles,runtime),paste0(outdir,"/likelihood_profiles.rds"))
 #### 8 retrospective ####
 
 starttime <- Sys.time()
+set.seed(seed)
 retro <- do_retrospective1(n_retro=n_retro, data=dat, parameters = pars, mapping = mapping, 
                            random = random,do_par = do_par, n_cores = n_cores)
 endtime <- Sys.time(); runtime <- endtime-starttime; round(runtime,2)
