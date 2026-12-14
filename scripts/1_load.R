@@ -47,7 +47,7 @@ par <- list(
   logSigmaIdx=log(input$SigmaIdx),
   logSigmaR=log(input$SigmaR),
   logSigmaC=log(input$SigmaC),
-  RecDevs=rep(0,length(as.vector(cat$Year))),
+  RecDevs=rep(0,length(as.vector(cat$Year))-1),
   logSL50=log(input$SL50),
   logdiff=log(diff(c(input$SL50, input$SL95))),
   h=input$h,

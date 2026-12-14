@@ -56,7 +56,7 @@ if (any(valid_jitters)) {
 
       starttime_jitter2 <- Sys.time()
       jit2 <- do_jitter1(data = dat, parameters = pars, mapping = mapping, random = random,
-        sd = sd, n_jitter = n_jitter, do_par = TRUE, n_cores = n_cores)
+        sd = sd, n_jitter = n_jitter, do_par = do_par, n_cores = n_cores)
       runtime_jitter2 <- Sys.time() - starttime_jitter2
       saveRDS(list(jit = jit2, runtime = runtime_jitter2),
         file.path(outdir, "jitter_results_2.rds"))
@@ -112,7 +112,7 @@ for (i in 1:length(what)) {
                                                 min_val = min_val[i],
                                                 max_val = max_val[i],
                                                 inc = inc[i],
-                                                do_par = TRUE,
+                                                do_par = do_par,
                                                 n_cores = n_cores
   )
 }
@@ -124,13 +124,13 @@ saveRDS(list(profiles,runtime),paste0(outdir,"/likelihood_profiles.rds"))
 
 starttime <- Sys.time()
 retro <- do_retrospective1(n_retro=n_retro, data=dat, parameters = pars, mapping = mapping, 
-                           random = random,do_par = TRUE, n_cores = n_cores)
+                           random = random,do_par = do_par, n_cores = n_cores)
 endtime <- Sys.time(); runtime <- endtime-starttime; round(runtime,2)
 
 unique(retro$peel) 
 retro_diff <- as.data.frame(SPoRC::get_retrospective_relative_difference(retro))
 
-mohns_rho <- retro_diff |> filter(peel == (max(Year) - Year)) |>
+mohns_rho <- retro_diff |> filter(peel > 0, peel == (max(Year) - Year)) |>
   group_by(Type, Region) |> summarize(rho = mean(rd))
 
 saveRDS(list(retro,retro_diff, mohns_rho, runtime), paste0(outdir,"/retrospective.rds"))

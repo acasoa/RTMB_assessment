@@ -1,6 +1,8 @@
 #### 4 model config ####
 nll <- function(par){
   getAll(par,dat)
+  RecDevs.i <- RecDevs
+  RecDevs <- c(0,RecDevs.i)
   R0 <- exp(logR0)
   q <- exp(logq)
   Fi <- exp(logF)
@@ -105,7 +107,7 @@ nll <- function(par){
   }
   
   ### nll RecDevs ####
-  nll.recdevs.i <- -(dnorm(RecDevs,0,sigmaRec,log=TRUE)) #################
+  nll.recdevs.i <- -(dnorm(RecDevs.i,0,sigmaRec,log=TRUE)) #################
   nll.recdevs <- sum(nll.recdevs.i)
   
   ### predicted catch ####

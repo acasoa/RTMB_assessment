@@ -1,8 +1,6 @@
-#rm(list = ls())
-#graphics.off()
-#setwd("E:/Onedrive/Portfolio/Portfolio")
-#setwd("C:/Users/Andrey.Soares/Documents/RTMB_assessment")
-setwd(dirname(rstudioapi::getActiveDocumentContext()$path))
+rm(list = ls())
+graphics.off()
+setwd(this.path::this.dir())
 ### loading stock data and functions #### 
 sps <- c("Lutjanus_analis","Lutjanus_jocu","Lutjanus_synagris","Ocyurus_chrysurus")
 for(i in 1:length(sps)){
@@ -20,8 +18,8 @@ mapping <- list(
   logSigmaF=factor(NA),
   logSigmaR=factor(NA),
   logSigmaC=factor(NA),
-  logSigmaIdx=factor(NA),
-  RecDevs=factor(c(NA, seq(2:length(par$RecDevs)))))
+  logSigmaIdx=factor(NA)
+)
   
 if(dat$selex=="logistic"){
   mapping$log.desc <- factor(NA)
@@ -77,6 +75,6 @@ n_retro <- 5
 source("scripts/4_diags.R")
 source("scripts/5_plots.R")
 ents<-Sys.time()
-print(stts-ents)
+print(ents-stts)
 gc()
 }
