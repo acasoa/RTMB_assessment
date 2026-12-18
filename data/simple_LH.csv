@@ -1,2 +1,2 @@
-Linf,k,t0,aw,bw,Amax,L50,L95,SL50,SL95,h,M,M_lo,M_hi,R0,q,F,SigmaIdx,SigmaR,SigmaC,SigmaF,theta,CV_len,desc
-71.654,0.14724,-2.39,2.44e-06,3.34694,40,55,66.77775592,53.6629,72.5961,0.573835,0.1,0.05,0.15,1.00E+05,0.001,0.2,0.5,0.5,0.5,0.2,0.5,0.1,10
+Linf,k,t0,aw,bw,Amax,L50,L95,SL50,SL95,h,M,M_lo,M_hi,R0,q,F,SigmaIdx,SigmaR,SigmaC,SigmaF,theta,CV_len,desc,selex
+71.654,0.14724,-2.39,2.44e-06,3.34694,40,55,66.77775592,53.6629,72.5961,0.573835,0.1,0.05,0.15,1.00E+05,0.001,0.2,0.5,0.5,0.5,0.2,0.5,0.1,10,logistic

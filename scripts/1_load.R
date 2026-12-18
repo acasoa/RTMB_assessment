@@ -36,7 +36,7 @@ dat <- list(
   rec=1,
   ESS=TRUE,
   n_fish_fleets=1,
-  selex="logistic", #or "dome".
+  selex=input$selex,
   fixed.pars = c("M","h","logSigmaF","logSigmaR","logSigmaC","logSigmaIdx")
 )
 
