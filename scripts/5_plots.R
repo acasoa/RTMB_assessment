@@ -151,7 +151,8 @@ if(exists("fit")==TRUE){
   
   # Bratio
   plot(dat$years,plr$Bratio, 
-       ylim = c(0,as.numeric(number(max(plr$Bratio + 1.96 * plr_se$Bratio),0.1))), pch=20,
+       ylim = c(0,ifelse(as.numeric(number(max(plr$Bratio + 1.96 * plr_se$Bratio),0.1))<1,1,
+         as.numeric(number(max(plr$Bratio + 1.96 * plr_se$Bratio),0.1)))), pch=20,
        xlab = "Year", ylab = expression(Depletion ~ (SSB / SSB[0])), main = "Stock Depletion (Bratio)")
   lines(dat$years,plr$Bratio)
   lines(dat$years,plr$Bratio - 1.96 * plr_se$Bratio, lty=2)
