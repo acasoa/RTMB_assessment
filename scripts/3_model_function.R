@@ -153,8 +153,6 @@ nll <- function(par){
     Pmat[t,] <- Lvul
   }
   
-  #Pmat <- Pmat[length.idx,]
-  
   nll.length.i <- rep(0,nrow(Pmat))
   n.fish <- rowSums(length.obs)
   ### nll lengths ####
@@ -163,7 +161,7 @@ nll <- function(par){
       nll.length.i[i] <- -sum(dmultinom(x=as.vector(length.obs[i,]), prob=Pmat[i,], log=TRUE))
     }
     nll.length <- sum(nll.length.i)
-  } else {
+  } else { #Dirichlet Multinomial distribution
     for (i in 1:length(nll.length.i)) {
       phat.i <- (as.vector(Pmat[i,]) + 1e-10) / sum(as.vector(Pmat[i,]) + 1e-10)
       alpha <- theta*n.fish[i]*phat.i
