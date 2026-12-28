@@ -4,13 +4,13 @@
 
 The **Stock Assessment Framework in RTMB** is an open-source framework for implementing age-structured, statistical catch-at-age stock assessments in R using [RTMB](https://github.com/kaskr/RTMB).
 
-The framework was initially developed through the reimplementation of an integrated assessment of four snapper stocks from Northeast Brazil: *Lutjanus analis*, *Lutjanus jocu*, *Lutjanus synagris*, and *Ocyurus chrysurus*. The original assessment was published by Soares et al. (2025).
+The framework was initially developed through the reimplementation of an integrated assessment of four snapper stocks from Northeast Brazil: *Lutjanus analis*, *Lutjanus jocu*, *Lutjanus synagris*, and *Ocyurus chrysurus*. The original assessment was published by [Soares et al. (2025)](https://doi.org/10.1111/fme.70008)
 
 The framework has since been tested using additional Stock Synthesis 3 (SS3) examples, including the SWO_2025 diagnostic model and the SS3 Simple test model. These external examples provide additional test cases beyond the original Lutjanid application.
 
 The project aims to provide a transparent and flexible R-based structure for fitting age-structured stock assessment models, exploring alternative model configurations, and evaluating model performance.
 
-[Soares et al. (2025)](https://doi.org/10.1111/fme.70008)
+
 
 ## Model Structure
 
@@ -90,4 +90,5 @@ If you use the software framework itself, please cite the repository and the spe
 
 ## Author
 
-**Andrey Soares** *Ph.D. in Fisheries Science \| Stock Assessment & Data-Limited Methods*
+**Andrey Soares**  
+*Ph.D. in Fisheries Science \| Stock Assessment and Data-Limited Methods*
