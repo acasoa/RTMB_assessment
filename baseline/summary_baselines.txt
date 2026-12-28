@@ -1,0 +1,5 @@
+Lutjanids: https://onlinelibrary.wiley.com/doi/10.1111/fme.70008
+
+SWO_2025: https://github.com/PacificCommunity/ofp-sam-swo-2025-diagnostic/tree/main
+
+Simple: https://github.com/nmfs-ost/ss3-test-models/tree/main
