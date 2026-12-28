@@ -25,15 +25,19 @@ if(dat$selex=="logistic"){mapping$log.desc <- factor(NA)}
 random <- "RecDevs"
 
 obj <- MakeADFun(nll,par, random = random, map = mapping, silent = TRUE)
-fit.time <- system.time({fit <- nlminb(obj$par,obj$fn,obj$gr)})
+fit.time <- system.time({fit <- nlminb(obj$par,obj$fn,obj$gr);sdrep <- sdreport(obj, silent = F)})
 fit.time
 
-if(max(abs(obj$gr(fit$par)))>1e-4){
+if(max(abs(obj$gr(fit$par)))>1e-4 &&
+  fit$convergence == 0 | fit$convergence == 1 &&
+  is.finite(fit$objective) &&
+  is.finite(max(abs(obj$gr(fit$par)))>1e-4) &&
+  isTRUE(sdrep$pdHess)){
   fit <- nlminb(fit$par, obj$fn, obj$gr,control = list(iter.max = 2000, eval.max = 4000,rel.tol = 1e-12))
-}
+}else{stop("Model fit failed convergence validation.")}
 
 obj$fn(fit$par)
-system.time({sdrep <- sdreport(obj, silent = F)})
+sdrep <- sdreport(obj, silent = F)
 
 pl <- as.list(sdrep, "Est"); plr <- as.list(sdrep, "Est", report=TRUE);plr_se <- as.list(sdrep, "Std. Error", report = TRUE)
 
