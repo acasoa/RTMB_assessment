@@ -1,6 +1,6 @@
-#C_Lutjanus analis updated for revised manuscript
-#C file created using an r4ss function
-#C file write time: 2025-04-22  20:05:25
+#V3.30
+#C file created using the SS_writectl function in the R package r4ss
+#C file write time: 2020-03-30 14:33:05
 #
 0 # 0 means do not read wtatage.ss; 1 means read and usewtatage.ss and also read and use growth parameters
 1 #_N_Growth_Patterns
@@ -35,7 +35,7 @@
 0 #_natM_type:_0=1Parm; 1=N_breakpoints;_2=Lorenzen;_3=agespecific;_4=agespec_withseasinterpolate;_5=Maunder_M;_6=Age-range_Lorenzen
 #_no additional input for selected M option; read 1P per morph
 1 # GrowthModel: 1=vonBert with L1&L2; 2=Richards with L1&L2; 3=age_specific_K_incr; 4=age_specific_K_decr;5=age_specific_K_each; 6=NA; 7=NA; 8=growth cessation
-0 #_Age(post-settlement)_for_L1;linear growth below this
+-0.4758 #_Age(post-settlement)_for_L1;linear growth below this
 999 #_Growth_Age_for_L2 (999 to use as Linf)
 0 #_exponential decay for growth above maxage (value should approx initial Z; -999 replicates 3.24; -998 to not allow growth above maxage)
 0 #_placeholder for future growth feature
@@ -50,10 +50,10 @@
 #
 #_growth_parms
 #_LO	HI	INIT	PRIOR	PR_SD	PR_type	PHASE	env_var&link	dev_link	dev_minyr	dev_maxyr	dev_PH	Block	Block_Fxn
-0.001	   2	   0.208	   -2.92	0.22	3	 -1	0	0	0	0	0	0	0	#_NatM_p_1_Fem_GP_1  
+0.001	   2	  0.1773	   -2.92	0.22	3	 -1	0	0	0	0	0	0	0	#_NatM_p_1_Fem_GP_1  
   -50	 100	       0	       0	  10	0	 -3	0	0	0	0	0	0	0	#_L_at_Amin_Fem_GP_1 
-    1	 500	    92.3	    92.3	  10	0	 -2	0	0	0	0	0	0	0	#_L_at_Amax_Fem_GP_1 
-0.001	   2	   0.159	   0.159	0.05	0	 -3	0	0	0	0	0	0	0	#_VonBert_K_Fem_GP_1 
+    1	 500	    84.5	    84.5	  10	0	 -2	0	0	0	0	0	0	0	#_L_at_Amax_Fem_GP_1 
+0.001	   2	   0.148	   0.148	0.05	0	 -3	0	0	0	0	0	0	0	#_VonBert_K_Fem_GP_1 
 0.001	   5	     0.1	     0.1	 0.5	0	 -4	0	0	0	0	0	0	0	#_CV_young_Fem_GP_1  
 0.001	   5	     0.1	     0.1	 0.5	0	 -4	0	0	0	0	0	0	0	#_CV_old_Fem_GP_1    
     0	   3	   0.018	   0.018	  99	0	-99	0	0	0	0	0	0	0	#_Wtlen_1_Fem_GP_1   
@@ -61,11 +61,11 @@
 1e-04	1000	      28	      28	  99	0	-99	0	0	0	0	0	0	0	#_Mat50%_Fem_GP_1    
    -2	   4	-0.49074	-0.49074	  99	0	-99	0	0	0	0	0	0	0	#_Mat_slope_Fem_GP_1 
     0	   3	   0.018	   0.018	 0.8	0	 -3	0	0	0	0	0	0	0	#_Eggs_alpha_Fem_GP_1
-    0	  10	  2.9559	  2.9559	 0.8	0	 -3	0	0	0	0	0	0	0	#_Eggs_beta_Fem_GP_1 
-0.001	   2	   0.208	   -2.92	0.22	3	 -1	0	0	0	0	0	0	0	#_NatM_p_1_Mal_GP_1  
+    0	   3	  2.9559	  2.9559	 0.8	0	 -3	0	0	0	0	0	0	0	#_Eggs_beta_Fem_GP_1 
+0.001	   2	  0.1773	   -2.92	0.22	3	 -1	0	0	0	0	0	0	0	#_NatM_p_1_Mal_GP_1  
   -50	 100	       0	       0	  10	0	 -3	0	0	0	0	0	0	0	#_L_at_Amin_Mal_GP_1 
-    1	 500	    92.3	    92.3	  10	0	 -2	0	0	0	0	0	0	0	#_L_at_Amax_Mal_GP_1 
-0.001	   2	   0.159	   0.159	0.05	0	 -3	0	0	0	0	0	0	0	#_VonBert_K_Mal_GP_1 
+    1	 500	    84.5	    84.5	  10	0	 -2	0	0	0	0	0	0	0	#_L_at_Amax_Mal_GP_1 
+0.001	   2	   0.148	   0.148	0.05	0	 -3	0	0	0	0	0	0	0	#_VonBert_K_Mal_GP_1 
 0.001	   5	     0.1	     0.1	 0.5	0	 -4	0	0	0	0	0	0	0	#_CV_young_Mal_GP_1  
 0.001	   5	     0.1	     0.1	 0.5	0	 -4	0	0	0	0	0	0	0	#_CV_old_Mal_GP_1    
     0	   3	   0.018	   0.018	  99	0	-99	0	0	0	0	0	0	0	#_Wtlen_1_Mal_GP_1   
@@ -89,7 +89,7 @@
    -5	 5	  0	  0	  99	0	-99	0	0	0	0	0	0	0	#_SR_regime  
     0	 2	  0	  1	  99	0	-99	0	0	0	0	0	0	0	#_SR_autocorr
 #_no timevary SR parameters
-3 #do_recdev:  0=none; 1=devvector (R=F(SSB)+dev); 2=deviations (R=F(SSB)+dev); 3=deviations (R=R0*dev; dev2=R-f(SSB)); 4=like 3 with sum(dev2) adding penalty
+1 #do_recdev:  0=none; 1=devvector (R=F(SSB)+dev); 2=deviations (R=F(SSB)+dev); 3=deviations (R=R0*dev; dev2=R-f(SSB)); 4=like 3 with sum(dev2) adding penalty
 1950 # first year of main recr_devs; early devs can preceed this era
 2021 # last year of main recr_devs; forecast devs start in following year
 1 #_recdev phase
@@ -98,11 +98,11 @@
 3 #_recdev_early_phase
 0 #_forecast_recruitment phase (incl. late recr) (0 value resets to maxphase+1)
 1 #_lambda for Fcast_recr_like occurring before endyr+1
-1990 #_last_yr_nobias_adj_in_MPD; begin of ramp
-1992.6 #_first_yr_fullbias_adj_in_MPD; begin of plateau
-2018.3 #_last_yr_fullbias_adj_in_MPD
-2018.44 #_end_yr_for_ramp_in_MPD (can be in forecast to shape ramp, but SS sets bias_adj to 0.0 for fcast yrs)
-0.488 #_max_bias_adj_in_MPD (-1 to override ramp and set biasadj=1.0 for all estimated recdevs)
+1967.6 #_last_yr_nobias_adj_in_MPD; begin of ramp
+2018.2 #_first_yr_fullbias_adj_in_MPD; begin of plateau
+2018.5 #_last_yr_fullbias_adj_in_MPD
+2019.6 #_end_yr_for_ramp_in_MPD (can be in forecast to shape ramp, but SS sets bias_adj to 0.0 for fcast yrs)
+0.529 #_max_bias_adj_in_MPD (-1 to override ramp and set biasadj=1.0 for all estimated recdevs)
 0 #_period of cycles in recruitment (N parms read below)
 -5 #min rec_dev
 5 #max rec_dev
@@ -122,7 +122,7 @@
 #
 #_initial_F_parms
 #_LO	HI	INIT	PRIOR	PR_SD	PR_type	PHASE
-0	10	1e-20	1	999	0	-1	#_InitF_seas_1_flt_1Fishery
+0	1000	1e-20	1	999	0	-1	#_InitF_seas_1_flt_1Fishery
 #
 #_Q_setup for fleets with cpue or survey data
 #_fleet	link	link_info	extra_se	biasadj	float  #  fleetname
@@ -139,16 +139,16 @@
 #
 #_age_selex_patterns
 #_Pattern	Discard	Male	Special
-0	0	0	0	#_1 Fishery
+10	0	0	0	#_1 Fishery
 #
 #_SizeSelex
 #_LO	HI	INIT	PRIOR	PR_SD	PR_type	PHASE	env-var	use_dev	dev_mnyr	dev_mxyr	dev_PH	Block	Blk_Fxn  #  parm_name
-   8	104	   49.8	   49.8	99	0	 3	0	0	0	0	0	0	0	#_SizeSel_P_1_Fishery(1)
- -15	 15	     15	     15	99	0	-1	0	0	0	0	0	0	0	#_SizeSel_P_2_Fishery(1)
-  -4	 12	4.76096	4.76096	99	0	 3	0	0	0	0	0	0	0	#_SizeSel_P_3_Fishery(1)
- -15	  6	    -15	    -15	99	0	-1	0	0	0	0	0	0	0	#_SizeSel_P_4_Fishery(1)
--999	 15	    -15	    -10	99	0	-2	0	0	0	0	0	0	0	#_SizeSel_P_5_Fishery(1)
- -15	 20	     15	     15	99	0	-1	0	0	0	0	0	0	0	#_SizeSel_P_6_Fishery(1)
+   8	91.6	   49.8	   49.8	99	0	 2	0	0	0	0	0	0	0	#_SizeSel_P_1_Fishery(1)
+ -15	  15	     15	     15	99	0	-1	0	0	0	0	0	0	0	#_SizeSel_P_2_Fishery(1)
+  -4	  12	4.76096	4.76096	99	0	 2	0	0	0	0	0	0	0	#_SizeSel_P_3_Fishery(1)
+ -15	   6	    -15	    -15	99	0	-1	0	0	0	0	0	0	0	#_SizeSel_P_4_Fishery(1)
+-999	  15	    -15	    -10	99	0	-2	0	0	0	0	0	0	0	#_SizeSel_P_5_Fishery(1)
+  -5	  20	     15	     15	99	0	-1	0	0	0	0	0	0	0	#_SizeSel_P_6_Fishery(1)
 #_AgeSelex
 #_No age_selex_parm
 #_no timevary selex parameters
