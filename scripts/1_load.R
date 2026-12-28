@@ -54,7 +54,7 @@ par <- list(
   M=input$M,
   log.desc= log(input$desc),
   logSigmaF=log(input$SigmaF),
-  logTheta=input$theta,
+  logTheta=input$logTheta,
   CV_len = input$CV_len
 )
 
