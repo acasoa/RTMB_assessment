@@ -20,6 +20,7 @@ mapping <- list(M=factor(NA),CV_len=factor(NA),h=factor(NA),logSigmaF=factor(NA)
   logSigmaC=factor(NA),logSigmaIdx=factor(NA))
   
 if(dat$selex=="logistic"){mapping$log.desc <- factor(NA)}
+if(!dat$ESS){mapping$logTheta <- factor(NA)}
 
 # random effects
 random <- "RecDevs"

@@ -94,12 +94,12 @@ if(exists("fit")==TRUE){
   if(dat$selex=="dome"){
     wt <- plogis(20 * (Lseq - as.numeric(plr$peak))/(1 + abs(Lseq - as.numeric(plr$peak))))
     Sa <- (1-wt)*exp(-0.5*((Lseq-as.numeric(plr$peak))/as.numeric(plr$ascWid))^2) + 
-      wt*exp(-0.5*((Lseq-as.numeric(plr$peak))/exp(fit$par["log.desc"]))^2)
+    wt*exp(-0.5*((Lseq-as.numeric(plr$peak))/exp(fit$par["log.desc"]))^2)
   }else{
-    #wt <- plogis(20 * (Lseq - as.numeric(plr$peak))/(1 + abs(Lseq - as.numeric(plr$peak))))
-    #Sa <- (1-wt)*exp(-0.5*((Lseq-as.numeric(plr$peak))/as.numeric(plr$ascWid))^2) + 
-    #  wt*exp(-0.5*((Lseq-as.numeric(plr$peak))/1e4)^2)
-    Sa <- 1 / (1 + exp(-log(19) * (Lseq - plr$SL50) / (plr$SL95 - plr$SL50)))
+    wt <- plogis(20 * (Lseq - as.numeric(plr$peak))/(1 + abs(Lseq - as.numeric(plr$peak))))
+    Sa <- (1-wt)*exp(-0.5*((Lseq-as.numeric(plr$peak))/as.numeric(plr$ascWid))^2) + 
+    wt*exp(-0.5*((Lseq-as.numeric(plr$peak))/1e4)^2)
+    #Sa <- 1 / (1 + exp(-log(19) * (Lseq - plr$SL50) / (plr$SL95 - plr$SL50)))
   }
   
   plot(Lseq, Sa, xlab = "Length (cm)", ylab = "Selectivity", 

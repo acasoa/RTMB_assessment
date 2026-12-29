@@ -92,8 +92,12 @@ Get_Reference_Points1 <- function (data, rep, SPR_x = NULL, t_spwn = 0,sex_ratio
       }
       SBPR_0 = sum(SB_age[1, ])
       SBPR_F = sum(SB_age[2, ])
-      Req = R0 * ((4 * h * SBPR_F) - (1 - h) * SBPR_0)/((5 * h - 
-                                                           1) * SBPR_F)
+      if(ricker){
+        spr <- SBPR_F/SBPR_0
+        Req <- R0*(1+log(spr)/(log(5*h)/0.8))/spr
+      }else{
+        Req <- R0*((4*h*SBPR_F)-(1-h)*SBPR_0)/((5*h-1)*SBPR_F)
+      }
       Yield = sum(CAA*WAA)*Req/sex_ratio_f
       Bmsy = SBPR_F * Req
       B0 = SBPR_0 * R0
@@ -131,6 +135,7 @@ Get_Reference_Points1 <- function (data, rep, SPR_x = NULL, t_spwn = 0,sex_ratio
       virgin_b_ref_pt[1] <- obj$rep$SB0 * rep$R0
     }
     if (what == "BH_MSY") {
+      data_list$ricker <- isTRUE(data$rec == 2)
       data_list$h <- h_trans
       data_list$R0 <- rep$R0
       par_list <- list()
