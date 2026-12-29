@@ -1,4 +1,4 @@
-#### 3 adapted functions from SPoRC ####
+# Adapted (2026) from SPoRC (Matthew Cheng et al.), GPL-3: https://github.com/chengmatt/SPoRC
 ## RPS
 Get_Reference_Points1 <- function (data, rep, SPR_x = NULL, t_spwn = 0,sex_ratio_f = 0.5, calc_rec_st_yr = 1, 
                                    rec_age = 1, type = "single_region", what="BH_MSY", n_avg_yrs = 1, 
