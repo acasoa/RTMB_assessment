@@ -40,7 +40,7 @@ segments(dat$index.yrs[i],     dat$index.obs[i],
   png(paste0(outdir,"/lencomps.png"), width = wd, height = ht, res = re)
   par(mfrow = c(ceiling(sqrt(length(dat$length.yrs))), ceiling(sqrt(length(dat$length.yrs)))))
   for(i in seq_along(dat$length.yrs)) {
-    plot(dat$length.obs[i, ],names.arg = as.numeric(colnames(dat$length.obs)),col = "grey70",
+    plot(dat$length.bins, dat$length.obs[i, ],names.arg = as.numeric(colnames(dat$length.obs)),col = "grey70",
          border = "white",main = dat$length.yrs[i],xlab = "Length (cm)",ylab = "Frequency",cex.names = 0.6,
          cex.axis = 0.7,las = 2, type = "l", lwd=2, bty="n")
     
