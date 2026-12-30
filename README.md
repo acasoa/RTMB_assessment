@@ -1,44 +1,94 @@
 # Integrated Stock Assessment of Snappers using RTMB
 
 ## Overview
-This repository contains a bespoke, fully integrated stock assessment model developed in **RTMB** (R for TMB) for the Snapper stock (*Lutjanus analis*). The model integrates three sources of data: historical catch, a fishery-dependent CPUE index, and length compositions. 
 
-It was developed as a validation and modernization exercise, reimplementing a previously published SS3 assessment (Soares et al., 2025) into a highly flexible, open-source R framework.
+The **Stock Assessment Framework in RTMB** is an open-source framework for implementing age-structured, statistical catch-at-age stock assessments in R using [RTMB](https://github.com/kaskr/RTMB).
 
-**Reference Publication:** [Soares et al. (2025) - DOI: 10.1111/fme.70008](https://doi.org/10.1111/fme.70008)
+The framework was initially developed through the reimplementation of an integrated assessment of four snapper stocks from Northeast Brazil: *Lutjanus analis*, *Lutjanus jocu*, *Lutjanus synagris*, and *Ocyurus chrysurus*. The original assessment was published by [Soares et al. (2025)](https://doi.org/10.1111/fme.70008)
+
+The framework has since been tested using additional Stock Synthesis 3 (SS3) examples, including the SWO_2025 diagnostic model and the SS3 Simple test model. These external examples provide additional test cases beyond the original Lutjanid application.
+
+The project aims to provide a transparent and flexible R-based structure for fitting age-structured stock assessment models, exploring alternative model configurations, and evaluating model performance.
+
+
 
 ## Model Structure
-The model follows an age-structured, statistical catch-at-age approach adapted for data-limited and data-moderate scenarios:
+
+The model follows an age-structured, statistical catch-at-age approach adapted for data-limited and data-moderate scenarios: 
 - **Population Dynamics:** Exponential decay with Baranov catch equations.
-- **Recruitment:** Three configurable scenarios: Flat (constant), Beverton-Holt, and Ricker. Recruitment deviations are estimated as random effects with a fixed log-normal standard deviation.
-- **Fishing Mortality:** Estimated annually (72 parameters).
-- **Selectivity:** Length-based logistic curve, estimating `SL50` and `SL95`.
-- **Likelihoods:** 
-  - Log-normal for catch and CPUE index.
-  - Multinomial for length compositions.
+- **Recruitment:** Three configurable scenarios: Flat (constant), Beverton-Holt, and Ricker. Recruitment deviations are estimated as random effects. 
+- **Fishing Mortality:** Estimated annually. 
+- **Selectivity:** Length-based logistic curve, estimating `SL50` and `SL95`. 
+- **Likelihoods:** Components for catch, abundance indices, and length compositions.
+- **Diagnostics:** Uncertainty exploration, including jitter analysis, likelihood profiles, and retrospective analysis.
 
-## Key Results & Validation
-The model successfully converged, demonstrating high agreement with the original SS3 output:
-- **Estimated Selectivity (SL50):** `39.3 cm` (SS3 matched: `39.0 cm`).
-- **Depletion:** The model reveals a severe stock decline, reaching a $B_{ratio}$ ($SSB/SSB_{virgin}$) of ~0.14, categorized as overfished.
-- **Model Selection:** AIC comparison showed that the Flat, Beverton-Holt and Ricker models performed similarly. Beverton-Holt was retained for management reference points due to biological plausibility.
-- **Reference Points (Beverton-Holt):** Successfully derived $F_{MSY} = 0.184$ and $SSB_{MSY} = 2435.9$ tons. These closely match the SS3 outputs ($F_{MSY} = 0.140$, $SSB_{MSY} = 2205.9$), validating the RTMB implementation.
+## Applications and validation
 
-**SS3 Baseline & Reproducibility:** 
-The original SS3 input files (`starter.ss`, `controlfile.ctl`, `datafile.dat`, `forecast.ss`) used for comparison are available in the `ss3_baseline/` folder.
+The framework has been evaluated using three groups of SS3 reference models.
 
-![Assessment Results](outputs/Lutjanus_analis_ME_NE/results_2x2.png)
+### 1. Lutjanid stocks — original application
 
-## How to Run
-1. Clone this repository.
-2. Ensure you have the `RTMB` package installed.
-3. Place data files in the `data/` folder.
-4. Run `source("snappers_assessment_2021.R")`.
+The initial application covered four snapper stocks from Northeast Brazil:
+
+- *Lutjanus analis*
+- *Lutjanus jocu*
+- *Lutjanus synagris*
+- *Ocyurus chrysurus*
+
+The repository includes the original SS3 input files used as the reference for this application.
+
+### 2. SWO_2025 — external test case
+
+The framework was also tested using the SWO_2025 diagnostic model made available by the Pacific Community:
+
+- [SWO_2025 repository](https://github.com/PacificCommunity/ofp-sam-swo-2025-diagnostic/tree/main)
+
+This provides an additional test case based on an externally developed SS3 assessment.
+
+### 3. Simple — external test case
+
+An additional test was conducted using the Simple model from the NOAA Fisheries SS3 test-model repository:
+
+- [SS3 test models repository](https://github.com/nmfs-ost/ss3-test-models/tree/main)
+
+This provides a relatively simple external model configuration for testing the framework.
+
+> **Interpretation:** These examples demonstrate that the framework has been exercised with multiple model inputs. They should not be interpreted as a formal validation of every possible model structure or configuration supported by Stock Synthesis.
+
+## Installation
+
+The framework requires R and the packages used by its scripts. The original implementation uses packages including:
+
+- `RTMB`
+- `RTMBdist`
+- `SPoRC`
+- `dplyr`
+- `scales`
+- `reshape2`
+- `future`
+- `future.apply`
+- `progressr`
+
+Install the required packages in R before running the framework. Package versions and installation instructions should be recorded for each release to support reproducibility.
+
+## How to run
+
+1. Clone or download this repository.
+2. Install the required R packages.
+3. Prepare the input data files required for the selected stock and place them in the expected `data/` directory.
+4. Set the stock identifier (`sp`) in the main script to the stock being analyzed.
+5. Run the framework script.
+6. Inspect the generated files in `outputs/`.
 
 ## Citation
-If you use this code or framework in your research, please cite the original assessment:
-> Soares, A. et al. (2025). *20 Years Later: Updated Stock Assessment of Snappers in Northeast Brazil Using an Integrated Stock Assessment Framework.* Fisheries Management and Ecology. https://doi.org/10.1111/fme.70008
+
+If you use the original Lutjanid assessment or its results, please cite:
+
+> Soares, A. et al. (2025). *20 Years Later: Updated Stock Assessment of Snappers in Northeast Brazil Using an Integrated Stock Assessment Framework.* **Fisheries Management and Ecology**. <https://doi.org/10.1111/fme.70008>
+
+If you use the software framework itself, please cite the repository and the specific release or version used.
 
 ## Author
-**Andrey Soares**
-*Ph.D. in Fisheries Science | Stock Assessment & Data-Limited Methods*
+
+**Andrey Soares**  
+*Ph.D. in Fisheries Science \| Stock Assessment and Data-Limited Methods*
