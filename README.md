@@ -1,4 +1,4 @@
-# Integrated Stock Assessment of Snappers using RTMB
+# Integrated Stock Assessment using RTMB
 
 ## Overview
 
@@ -16,15 +16,15 @@ The project aims to provide a transparent and flexible R-based structure for fit
 
 The model follows an age-structured, statistical catch-at-age approach adapted for data-limited and data-moderate scenarios: 
 - **Population Dynamics:** Exponential decay with Baranov catch equations.
-- **Recruitment:** Three configurable scenarios: Flat (constant), Beverton-Holt, and Ricker. Recruitment deviations are estimated as random effects. 
-- **Fishing Mortality:** Estimated annually. 
-- **Selectivity:** Length-based logistic curve, estimating `SL50` and `SL95`. 
-- **Likelihoods:** Components for catch, abundance indices, and length compositions.
+- **Recruitment:** Configurable recruitment scenarios, including constant, Beverton-Holt, and Ricker formulations, with recruitment deviations estimated as random effects.
+- **Fishing Mortality:** Estimated annually with a random-walk formulation. 
+- **Selectivity:** Flexible length-based selectivity parameterization using a modified double-normal formulation, estimating `SL50` and `SL95`. 
+- **Likelihoods:** Components for catch, abundance indices, and length-composition data, including Dirichlet-Multinomial treatment of composition data and effective sample size.
 - **Diagnostics:** Uncertainty exploration, including jitter analysis, likelihood profiles, and retrospective analysis.
 
 ## Applications and validation
 
-The framework has been evaluated using three groups of SS3 reference models.
+The framework has been evaluated across three application and testing groups.
 
 ### 1. Lutjanid stocks — original application
 
