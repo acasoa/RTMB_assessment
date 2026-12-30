@@ -33,9 +33,9 @@ dat <- list(
   ages=as.vector(1:input$Amax),
   L50=input$L50,
   L95=input$L95,
-  rec=1,
-  ESS=TRUE,
-  n_fish_fleets=1,
+  rec=input$rec,
+  ESS=input$ESS,
+  n_fish_fleets=input$fleets,
   selex=input$selex,
   fixed.pars = c("M","h","logSigmaF","logSigmaR","logSigmaC","logSigmaIdx")
 )

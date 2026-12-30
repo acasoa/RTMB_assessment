@@ -3,7 +3,7 @@ graphics.off()
 setwd(this.path::this.dir())
 
 ### defining stocks ####
-sps <- c("Lutjanus_analis","Lutjanus_jocu","Lutjanus_synagris","Ocyurus_chrysurus")
+sps <- c("Lutjanus_analis","Lutjanus_jocu","Lutjanus_synagris","Ocyurus_chrysurus","swo","simple")
 
 ### loop runs ####
 for(i in 1:length(sps)){

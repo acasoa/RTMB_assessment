@@ -53,24 +53,7 @@ nll <- function(par){
   N <- matrix(0,nrow = Amax,ncol = length(years))
   
   ### recruitment  ####
-  if(rec==0){ # flat
-    N[1,1] <- R0*exp(RecDevs[1] - 0.5*sigmaRec^2)
-    for (t in 2:length(N[1,])) {
-      N[1,t] <- R0*exp(RecDevs[t]-(0.5*sigmaRec^2))
-    }
-    
-    for (a in 1:(Amax-1)) {
-      N[a+1,1] <- R0*exp(RecDevs[1] - 0.5*sigmaRec^2)*exp(-M*a)
-    }
-    N[Amax,1] <- N[Amax-1,1]*exp(-M)/(1-exp(-M))
-    
-    for (t in 1:(length(years)-1)) {
-      for (a in 1:(Amax-1)) {
-        N[a+1,t+1] <- N[a,t]*exp(-Zmat[a,t])
-      }
-      N[Amax,t+1] <- N[Amax-1,t]*exp(-Zmat[Amax-1,t]) + N[Amax, t] * exp(-Zmat[Amax, t])
-    }
-  } else if(rec==1){ # Beverton and Holt
+   if(rec=="BH"){ # Beverton and Holt
     
     N[1,1] <- R0*exp(RecDevs[1] - 0.5*sigmaRec^2)
     for (a in 1:(Amax-1)) {
@@ -88,7 +71,7 @@ nll <- function(par){
       N[Amax, t+1] <- N[Amax-1, t] * exp(-Zmat[Amax-1, t]) + N[Amax, t] * exp(-Zmat[Amax, t])
     }
     
-  } else if(rec==2){ # Ricker's 
+  } else if(rec=="RC"){ # Ricker's 
     N[1,1] <- R0*exp(RecDevs[1] - 0.5*sigmaRec^2)
     for (a in 1:(Amax-1)) {
       N[a+1,1] <- R0*exp(RecDevs[1] - 0.5*sigmaRec^2)*exp(-M*a)
@@ -103,6 +86,23 @@ nll <- function(par){
         N[a+1,t+1] <- N[a,t]*exp(-Zmat[a,t])
       }
       N[Amax, t+1] <- N[Amax-1, t] * exp(-Zmat[Amax-1, t]) + N[Amax, t] * exp(-Zmat[Amax, t])
+    }
+  }else{# flat
+    N[1,1] <- R0*exp(RecDevs[1] - 0.5*sigmaRec^2)
+    for (t in 2:length(N[1,])) {
+      N[1,t] <- R0*exp(RecDevs[t]-(0.5*sigmaRec^2))
+    }
+    
+    for (a in 1:(Amax-1)) {
+      N[a+1,1] <- R0*exp(RecDevs[1] - 0.5*sigmaRec^2)*exp(-M*a)
+    }
+    N[Amax,1] <- N[Amax-1,1]*exp(-M)/(1-exp(-M))
+    
+    for (t in 1:(length(years)-1)) {
+      for (a in 1:(Amax-1)) {
+        N[a+1,t+1] <- N[a,t]*exp(-Zmat[a,t])
+      }
+      N[Amax,t+1] <- N[Amax-1,t]*exp(-Zmat[Amax-1,t]) + N[Amax, t] * exp(-Zmat[Amax, t])
     }
   }
   
@@ -156,12 +156,12 @@ nll <- function(par){
   nll.length.i <- rep(0,nrow(Pmat))
   n.fish <- rowSums(length.obs)
   ### nll lengths ####
-  if(ESS==FALSE){
+  if(!ESS==TRUE){
     for (i in 1:length(nll.length.i)) {
       nll.length.i[i] <- -sum(dmultinom(x=as.vector(length.obs[i,]), prob=Pmat[i,], log=TRUE))
     }
     nll.length <- sum(nll.length.i)
-  } else { #Dirichlet Multinomial distribution
+  } else if (ESS==TRUE) { #Dirichlet Multinomial distribution
     for (i in 1:length(nll.length.i)) {
       phat.i <- (as.vector(Pmat[i,]) + 1e-10) / sum(as.vector(Pmat[i,]) + 1e-10)
       alpha <- theta*n.fish[i]*phat.i
