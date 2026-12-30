@@ -35,8 +35,13 @@ if(max(abs(obj$gr(fit$par)))>1e-4 &&
   is.finite(max(abs(obj$gr(fit$par)))>1e-4) &&
   isTRUE(sdrep$pdHess)){
   fit <- nlminb(fit$par, obj$fn, obj$gr,control = list(iter.max = 2000, eval.max = 4000,rel.tol = 1e-12))
-}else{stop("Model fit failed convergence validation.")}
-
+}else if(fit$convergence != 0 ||
+         !is.finite(fit$objective) ||
+         !is.finite(max(abs(obj$gr(fit$par)))) ||
+         !isTRUE(sdrep$pdHess)) {
+  stop("Model fit failed convergence validation.")
+}
+ 
 obj$fn(fit$par)
 sdrep <- sdreport(obj, silent = F)
 

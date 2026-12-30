@@ -66,12 +66,12 @@ dir.create(outputs)
 dir.create(outdir)
 
   ### loading data ####
-  if (dat$rec==0) {
-    warning("Recruitment assumed flat", call. = FALSE)
-  }else if (dat$rec==1) {
+  if (dat$rec=="BH") {
     warning("Recruitment assumed Beverton-Holt", call. = FALSE)
-  } else if (dat$rec==2) {
+  } else if (dat$rec=="RC") {
     warning("Recruitment assumed Ricker", call. = FALSE)
+  }else{
+    warning("Recruitment assumed flat", call. = FALSE)
   }
   if (dat$selex=="logistic") {
     warning("Selectivity set as logistic", call. = FALSE)

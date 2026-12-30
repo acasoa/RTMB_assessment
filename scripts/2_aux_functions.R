@@ -135,7 +135,7 @@ Get_Reference_Points1 <- function (data, rep, SPR_x = NULL, t_spwn = 0,sex_ratio
       virgin_b_ref_pt[1] <- obj$rep$SB0 * rep$R0
     }
     if (what == "BH_MSY") {
-      data_list$ricker <- isTRUE(data$rec == 2)
+      data_list$ricker <- isTRUE(data$rec == "RC")
       data_list$h <- h_trans
       data_list$R0 <- rep$R0
       par_list <- list()
